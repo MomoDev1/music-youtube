@@ -1,36 +1,56 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, globalShortcut, nativeTheme } = require('electron');
+
+let mainWindow;
 
 function createWindow() {
-  const win = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true
-    }
-  });
+    mainWindow = new BrowserWindow({
+        width: 1200,
+        height: 800,
+        icon: __dirname + '/../icone.icns',
+        webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true
+        }
+    });
 
-  win.loadURL('https://music.youtube.com');
+    mainWindow.loadURL('https://music.youtube.com/');
 
-  win.on('closed', () => {
-    // Dereference the window object
-    // win = null; 
-    // (handled by garbage collector mostly, simplified for this script)
-  });
+    // Open devtools if needed
+    // mainWindow.webContents.openDevTools();
+}
+
+function registerMediaKeys() {
+    globalShortcut.register('MediaPlayPause', () => {
+        mainWindow.webContents.executeJavaScript(`document.querySelector('#play-pause-button').click()`);
+    });
+
+    globalShortcut.register('MediaNextTrack', () => {
+        mainWindow.webContents.executeJavaScript(`document.querySelector('.next-button').click()`);
+    });
+
+    globalShortcut.register('MediaPreviousTrack', () => {
+        mainWindow.webContents.executeJavaScript(`document.querySelector('.previous-button').click()`);
+    });
 }
 
 app.whenReady().then(() => {
-  createWindow();
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
-  });
+    nativeTheme.themeSource = 'dark';
+    createWindow();
+    registerMediaKeys();
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
+    if (process.platform !== 'darwin') {
+        app.quit();
+    }
+});
+
+app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
+});
+
+app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow();
+    }
 });
